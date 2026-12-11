@@ -1,11 +1,11 @@
-2026-12-11 07:34:50,672 INFO [MainProcess] Configuration:
-2026-12-11 07:34:50,673 INFO [MainProcess]   input: C:\Users\vuong\Downloads\ad_data.csv\ad_data.csv
-2026-12-11 07:34:50,673 INFO [MainProcess]   output_dir: output
-2026-12-11 07:34:50,673 INFO [MainProcess]   workers: 16
-2026-12-11 07:34:50,673 INFO [MainProcess]   chunk_size: 104857600
-2026-12-11 07:34:50,673 INFO [MainProcess]   log_file: output\app.log
-2026-12-11 07:34:50,673 INFO [MainProcess]   log_level: INFO
-2026-12-11 07:34:50,674 INFO [MainProcess] Header is valid, 10 chunk(s) to process
-2026-12-11 07:34:57,035 INFO [MainProcess] Rows read: 26843544, skipped rows: 0, invalid fields set to null: 0, campaigns: 50
-2026-12-11 07:34:57,036 INFO [MainProcess] Results written to E:\toanvv\flinter_exam\output
-2026-12-11 07:34:57,036 INFO [MainProcess] Total run time: 6.36s
+2026-12-11 08:16:21,483 INFO [MainProcess] Configuration:
+2026-12-11 08:16:21,483 INFO [MainProcess]   input: C:\Users\vuong\Downloads\ad_data.csv\ad_data.csv
+2026-12-11 08:16:21,483 INFO [MainProcess]   output_dir: output
+2026-12-11 08:16:21,483 INFO [MainProcess]   workers: 16
+2026-12-11 08:16:21,483 INFO [MainProcess]   chunk_size: 104857600
+2026-12-11 08:16:21,483 INFO [MainProcess]   log_file: output\app.log
+2026-12-11 08:16:21,483 INFO [MainProcess]   log_level: INFO
+2026-12-11 08:16:21,484 INFO [MainProcess] Header is valid, 10 chunk(s) to process
+2026-12-11 08:16:24,312 INFO [MainProcess] Rows read: 26843544, skipped rows: 0, invalid fields set to null: 0, campaigns: 50
+2026-12-11 08:16:24,312 INFO [MainProcess] Results written to E:\toanvv\flinter_exam\output
+2026-12-11 08:16:24,312 INFO [MainProcess] Total run time: 2.83s
