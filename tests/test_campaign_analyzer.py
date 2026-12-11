@@ -60,7 +60,7 @@ class CampaignAnalyzerTest(unittest.TestCase):
         """Create an empty result folder for the current test."""
         self.output_directory = os.path.join(RESULTS_DIRECTORY, self._testMethodName)
         shutil.rmtree(self.output_directory, ignore_errors=True)
-        os.makedirs(self.output_directory)
+        os.makedirs(self.output_directory, exist_ok=True)
 
     def run_analyzer(self, input_path, workers, chunk_size):
         """Run the CLI on an input file, writing its results into this test's result folder."""
