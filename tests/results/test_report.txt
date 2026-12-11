@@ -1,0 +1,23 @@
+test_chunk_size_parsing (__main__.CampaignAnalyzerTest.test_chunk_size_parsing)
+Chunk sizes accept byte counts and KB/MB/GB units. ... ok
+test_fewer_than_ten_campaigns_and_all_null (__main__.CampaignAnalyzerTest.test_fewer_than_ten_campaigns_and_all_null)
+With fewer than 10 campaigns all are listed; null metrics are left out of the ranking. ... ok
+test_header_ignores_case_and_spaces (__main__.CampaignAnalyzerTest.test_header_ignores_case_and_spaces)
+A header with different case and extra spaces is accepted. ... ok
+test_header_wrong_order_is_rejected (__main__.CampaignAnalyzerTest.test_header_wrong_order_is_rejected)
+A header with the right names in the wrong order stops the run without result files. ... ok
+test_invalid_rows_are_logged (__main__.CampaignAnalyzerTest.test_invalid_rows_are_logged)
+Invalid fields and skipped rows are written to the log file with a summary. ... ok
+test_many_workers_tiny_chunks (__main__.CampaignAnalyzerTest.test_many_workers_tiny_chunks)
+Chunk boundaries that cut lines in half (including 1-byte chunks) never change the results. ... ok
+test_missing_input_file (__main__.CampaignAnalyzerTest.test_missing_input_file)
+A missing input file returns an error exit code instead of crashing. ... ok
+test_single_worker_default_chunk (__main__.CampaignAnalyzerTest.test_single_worker_default_chunk)
+One worker and the default 100MB chunk give the expected results. ... ok
+test_unix_line_endings (__main__.CampaignAnalyzerTest.test_unix_line_endings)
+LF line endings give the same results as CRLF line endings. ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 1.273s
+
+OK

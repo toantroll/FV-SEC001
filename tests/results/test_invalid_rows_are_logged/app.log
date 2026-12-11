@@ -1,0 +1,16 @@
+2026-12-11 07:25:13,603 INFO [MainProcess] Configuration:
+2026-12-11 07:25:13,603 INFO [MainProcess]   input: E:\toanvv\flinter_exam\tests\data\sample_campaigns.csv
+2026-12-11 07:25:13,603 INFO [MainProcess]   output_dir: E:\toanvv\flinter_exam\tests\results\test_invalid_rows_are_logged
+2026-12-11 07:25:13,603 INFO [MainProcess]   workers: 2
+2026-12-11 07:25:13,603 INFO [MainProcess]   chunk_size: 100
+2026-12-11 07:25:13,603 INFO [MainProcess]   log_file: E:\toanvv\flinter_exam\tests\results\test_invalid_rows_are_logged\app.log
+2026-12-11 07:25:13,603 INFO [MainProcess]   log_level: INFO
+2026-12-11 07:25:13,603 INFO [MainProcess] Header is valid, 7 chunk(s) to process
+2026-12-11 07:25:13,705 WARNING [SpawnProcess-5] byte 164: empty campaign_id, row skipped: ',2025-01-01,100,10,5.00,1'
+2026-12-11 07:25:13,706 WARNING [SpawnProcess-5] byte 256: invalid impressions='abc' for campaign CMP002, set to null
+2026-12-11 07:25:13,706 WARNING [SpawnProcess-5] byte 399: expected 6 columns, got 4, row skipped: 'CMP003,2025-01-02,100,10'
+2026-12-11 07:25:13,707 WARNING [SpawnProcess-5] byte 460: invalid clicks='-5' for campaign CMP006, set to null
+2026-12-11 07:25:13,707 WARNING [SpawnProcess-5] byte 564: invalid spend='nan' for campaign CMP008, set to null
+2026-12-11 07:25:13,718 INFO [MainProcess] Rows read: 20, skipped rows: 2, invalid fields set to null: 3, campaigns: 13
+2026-12-11 07:25:13,719 INFO [MainProcess] Results written to E:\toanvv\flinter_exam\tests\results\test_invalid_rows_are_logged
+2026-12-11 07:25:13,719 INFO [MainProcess] Total run time: 0.12s

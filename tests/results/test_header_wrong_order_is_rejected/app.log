@@ -1,0 +1,9 @@
+2026-12-11 07:25:13,597 INFO [MainProcess] Configuration:
+2026-12-11 07:25:13,598 INFO [MainProcess]   input: E:\toanvv\flinter_exam\tests\results\test_header_wrong_order_is_rejected\header_order.csv
+2026-12-11 07:25:13,598 INFO [MainProcess]   output_dir: E:\toanvv\flinter_exam\tests\results\test_header_wrong_order_is_rejected
+2026-12-11 07:25:13,598 INFO [MainProcess]   workers: 2
+2026-12-11 07:25:13,598 INFO [MainProcess]   chunk_size: 16
+2026-12-11 07:25:13,598 INFO [MainProcess]   log_file: E:\toanvv\flinter_exam\tests\results\test_header_wrong_order_is_rejected\app.log
+2026-12-11 07:25:13,598 INFO [MainProcess]   log_level: INFO
+2026-12-11 07:25:13,602 ERROR [MainProcess] invalid header ['date', 'campaign_id', 'impressions', 'clicks', 'spend', 'conversions'], expected ['campaign_id', 'date', 'impressions', 'clicks', 'spend', 'conversions']
+2026-12-11 07:25:13,602 INFO [MainProcess] Total run time: 0.01s
