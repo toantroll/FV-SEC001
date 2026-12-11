@@ -14,6 +14,8 @@ OUTPUT_COLUMNS = ["campaign_id", "total_impressions", "total_clicks", "total_spe
 TOP_LIMIT = 10
 SIZE_UNITS = {"GB": 1024**3, "MB": 1024**2, "KB": 1024, "B": 1}
 MAX_WINDOWS_WORKERS = 61
+READ_BLOCK_SIZE = 1024 * 1024
+LOOKBACK_SIZE = 4096
 LOGGER = logging.getLogger("campaign_analyzer")
 
 
@@ -162,41 +164,95 @@ def parse_data_line(line_text, line_offset):
     return (campaign_id, *metric_values, invalid_field_count)
 
 
-def process_chunk(input_path, chunk_start, chunk_end):
-    """Stream the lines that start inside [chunk_start, chunk_end) and sum the totals per campaign_id."""
+def find_line_start(input_file, position, data_start_offset):
+    """Look back from position to the byte right after the previous newline, so the first line of a chunk is complete."""
+    while position > data_start_offset:
+        look_from = max(data_start_offset, position - LOOKBACK_SIZE)
+        input_file.seek(look_from)
+        newline_index = input_file.read(position - look_from).rfind(b"\n")
+        if newline_index != -1:
+            return look_from + newline_index + 1
+        position = look_from
+    return data_start_offset
+
+
+def process_invalid_line(raw_line, line_offset, campaign_totals, chunk_stats):
+    """Handle a line that failed the fast path: skip blank lines, otherwise validate field by field and log errors."""
+    try:
+        line_text = raw_line.decode("utf-8").rstrip("\r")
+    except UnicodeDecodeError:
+        chunk_stats["rows"] += 1
+        chunk_stats["skipped_rows"] += 1
+        LOGGER.warning("byte %d: line is not valid UTF-8, row skipped", line_offset)
+        return
+    if not line_text.strip():
+        return
+    chunk_stats["rows"] += 1
+    parsed_row = parse_data_line(line_text, line_offset)
+    if parsed_row is None:
+        chunk_stats["skipped_rows"] += 1
+        return
+    campaign_id, impressions, clicks, spend, conversions, invalid_field_count = parsed_row
+    chunk_stats["invalid_fields"] += invalid_field_count
+    totals = campaign_totals.setdefault(campaign_id.encode("utf-8"), [0, 0, 0.0, 0])
+    totals[0] += impressions
+    totals[1] += clicks
+    totals[2] += spend
+    totals[3] += conversions
+
+
+def process_lines(lines, first_line_offset, campaign_totals, chunk_stats):
+    """Sum complete lines straight from their split fields; lines that fail the checks go to process_invalid_line."""
+    get_totals = campaign_totals.get
+    infinity = math.inf
+    valid_rows = 0
+    for line_index, line in enumerate(lines):
+        fields = line.split(b",")
+        if len(fields) == 6:
+            campaign_id = fields[0].strip()
+            try:
+                impressions = int(fields[2])
+                clicks = int(fields[3])
+                spend = float(fields[4])
+                conversions = int(fields[5])
+            except ValueError:
+                campaign_id = b""
+            if campaign_id and impressions >= 0 and clicks >= 0 and conversions >= 0 and 0.0 <= spend < infinity:
+                totals = get_totals(campaign_id)
+                if totals is None:
+                    campaign_totals[campaign_id] = [impressions, clicks, spend, conversions]
+                else:
+                    totals[0] += impressions
+                    totals[1] += clicks
+                    totals[2] += spend
+                    totals[3] += conversions
+                valid_rows += 1
+                continue
+        line_offset = first_line_offset + sum(len(previous_line) + 1 for previous_line in lines[:line_index])
+        process_invalid_line(line, line_offset, campaign_totals, chunk_stats)
+    chunk_stats["rows"] += valid_rows
+
+
+def process_chunk(input_path, chunk_start, chunk_end, data_start_offset, file_size):
+    """Sum the totals per campaign_id for every line whose newline falls inside [chunk_start, chunk_end)."""
     campaign_totals = {}
     chunk_stats = {"rows": 0, "skipped_rows": 0, "invalid_fields": 0}
     with open(input_path, "rb") as input_file:
-        input_file.seek(chunk_start - 1)
-        input_file.readline()
-        line_offset = input_file.tell()
-        while line_offset < chunk_end:
-            raw_line = input_file.readline()
-            if not raw_line:
+        read_position = find_line_start(input_file, chunk_start, data_start_offset)
+        input_file.seek(read_position)
+        leftover = b""
+        while read_position < chunk_end:
+            block = input_file.read(min(READ_BLOCK_SIZE, chunk_end - read_position))
+            if not block:
                 break
-            current_offset, line_offset = line_offset, line_offset + len(raw_line)
-            try:
-                line_text = raw_line.decode("utf-8").rstrip("\r\n")
-            except UnicodeDecodeError:
-                chunk_stats["rows"] += 1
-                chunk_stats["skipped_rows"] += 1
-                LOGGER.warning("byte %d: line is not valid UTF-8, row skipped", current_offset)
-                continue
-            if not line_text.strip():
-                continue
-            chunk_stats["rows"] += 1
-            parsed_row = parse_data_line(line_text, current_offset)
-            if parsed_row is None:
-                chunk_stats["skipped_rows"] += 1
-                continue
-            campaign_id, impressions, clicks, spend, conversions, invalid_field_count = parsed_row
-            chunk_stats["invalid_fields"] += invalid_field_count
-            totals = campaign_totals.setdefault(campaign_id, [0, 0, 0.0, 0])
-            totals[0] += impressions
-            totals[1] += clicks
-            totals[2] += spend
-            totals[3] += conversions
-    return campaign_totals, chunk_stats
+            lines = (leftover + block if leftover else block).split(b"\n")
+            first_line_offset = read_position - len(leftover)
+            read_position += len(block)
+            leftover = lines.pop()
+            process_lines(lines, first_line_offset, campaign_totals, chunk_stats)
+        if leftover and chunk_end >= file_size:
+            process_lines([leftover], read_position - len(leftover), campaign_totals, chunk_stats)
+    return {campaign_id.decode("utf-8", "replace"): totals for campaign_id, totals in campaign_totals.items()}, chunk_stats
 
 
 def merge_campaign_totals(campaign_map, chunk_totals):
@@ -261,7 +317,8 @@ def write_result_file(output_path, rows):
 def run_analysis(arguments, file_handler):
     """Read the file in parallel chunks, merge the totals, calculate the metrics and write the result files."""
     data_start_offset = read_data_start_offset(arguments.input)
-    chunk_ranges = build_chunk_ranges(data_start_offset, os.path.getsize(arguments.input), arguments.chunk_size)
+    file_size = os.path.getsize(arguments.input)
+    chunk_ranges = build_chunk_ranges(data_start_offset, file_size, arguments.chunk_size)
     report(f"Header is valid, {len(chunk_ranges)} chunk(s) to process")
     campaign_map = {}
     total_stats = {"rows": 0, "skipped_rows": 0, "invalid_fields": 0}
@@ -272,7 +329,8 @@ def run_analysis(arguments, file_handler):
     try:
         with ProcessPoolExecutor(max_workers=arguments.workers, initializer=configure_worker_logging,
                                  initargs=(log_queue, arguments.log_level)) as executor:
-            pending_chunks = {executor.submit(process_chunk, arguments.input, chunk_start, chunk_end):
+            pending_chunks = {executor.submit(process_chunk, arguments.input, chunk_start, chunk_end,
+                                              data_start_offset, file_size):
                               (chunk_start, chunk_end) for chunk_start, chunk_end in chunk_ranges}
             for finished_future in as_completed(pending_chunks):
                 chunk_start, chunk_end = pending_chunks.pop(finished_future)

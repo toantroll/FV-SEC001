@@ -1,11 +1,11 @@
-2026-12-11 07:46:57,847 INFO [MainProcess] Configuration:
-2026-12-11 07:46:57,847 INFO [MainProcess]   input: E:\toanvv\flinter_exam\tests\results\test_header_ignores_case_and_spaces\header_case.csv
-2026-12-11 07:46:57,847 INFO [MainProcess]   output_dir: E:\toanvv\flinter_exam\tests\results\test_header_ignores_case_and_spaces
-2026-12-11 07:46:57,847 INFO [MainProcess]   workers: 2
-2026-12-11 07:46:57,847 INFO [MainProcess]   chunk_size: 16
-2026-12-11 07:46:57,847 INFO [MainProcess]   log_file: E:\toanvv\flinter_exam\tests\results\test_header_ignores_case_and_spaces\app.log
-2026-12-11 07:46:57,847 INFO [MainProcess]   log_level: INFO
-2026-12-11 07:46:57,848 INFO [MainProcess] Header is valid, 2 chunk(s) to process
-2026-12-11 07:46:57,979 INFO [MainProcess] Rows read: 1, skipped rows: 0, invalid fields set to null: 0, campaigns: 1
-2026-12-11 07:46:57,979 INFO [MainProcess] Results written to E:\toanvv\flinter_exam\tests\results\test_header_ignores_case_and_spaces
-2026-12-11 07:46:57,979 INFO [MainProcess] Total run time: 0.13s
+2026-12-11 08:13:49,109 INFO [MainProcess] Configuration:
+2026-12-11 08:13:49,109 INFO [MainProcess]   input: E:\toanvv\flinter_exam\tests\results\test_header_ignores_case_and_spaces\header_case.csv
+2026-12-11 08:13:49,109 INFO [MainProcess]   output_dir: E:\toanvv\flinter_exam\tests\results\test_header_ignores_case_and_spaces
+2026-12-11 08:13:49,109 INFO [MainProcess]   workers: 2
+2026-12-11 08:13:49,109 INFO [MainProcess]   chunk_size: 16
+2026-12-11 08:13:49,109 INFO [MainProcess]   log_file: E:\toanvv\flinter_exam\tests\results\test_header_ignores_case_and_spaces\app.log
+2026-12-11 08:13:49,109 INFO [MainProcess]   log_level: INFO
+2026-12-11 08:13:49,110 INFO [MainProcess] Header is valid, 2 chunk(s) to process
+2026-12-11 08:13:49,228 INFO [MainProcess] Rows read: 1, skipped rows: 0, invalid fields set to null: 0, campaigns: 1
+2026-12-11 08:13:49,228 INFO [MainProcess] Results written to E:\toanvv\flinter_exam\tests\results\test_header_ignores_case_and_spaces
+2026-12-11 08:13:49,228 INFO [MainProcess] Total run time: 0.12s

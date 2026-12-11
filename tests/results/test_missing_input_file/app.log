@@ -1,9 +1,9 @@
-2026-12-11 07:46:58,779 INFO [MainProcess] Configuration:
-2026-12-11 07:46:58,779 INFO [MainProcess]   input: E:\toanvv\flinter_exam\tests\results\test_missing_input_file\missing.csv
-2026-12-11 07:46:58,779 INFO [MainProcess]   output_dir: E:\toanvv\flinter_exam\tests\results\test_missing_input_file
-2026-12-11 07:46:58,780 INFO [MainProcess]   workers: 1
-2026-12-11 07:46:58,780 INFO [MainProcess]   chunk_size: 16
-2026-12-11 07:46:58,780 INFO [MainProcess]   log_file: E:\toanvv\flinter_exam\tests\results\test_missing_input_file\app.log
-2026-12-11 07:46:58,780 INFO [MainProcess]   log_level: INFO
-2026-12-11 07:46:58,780 ERROR [MainProcess] [Errno 2] No such file or directory: 'E:\\toanvv\\flinter_exam\\tests\\results\\test_missing_input_file\\missing.csv'
-2026-12-11 07:46:58,780 INFO [MainProcess] Total run time: 0.00s
+2026-12-11 08:13:49,950 INFO [MainProcess] Configuration:
+2026-12-11 08:13:49,950 INFO [MainProcess]   input: E:\toanvv\flinter_exam\tests\results\test_missing_input_file\missing.csv
+2026-12-11 08:13:49,950 INFO [MainProcess]   output_dir: E:\toanvv\flinter_exam\tests\results\test_missing_input_file
+2026-12-11 08:13:49,950 INFO [MainProcess]   workers: 1
+2026-12-11 08:13:49,950 INFO [MainProcess]   chunk_size: 16
+2026-12-11 08:13:49,950 INFO [MainProcess]   log_file: E:\toanvv\flinter_exam\tests\results\test_missing_input_file\app.log
+2026-12-11 08:13:49,950 INFO [MainProcess]   log_level: INFO
+2026-12-11 08:13:49,950 ERROR [MainProcess] [Errno 2] No such file or directory: 'E:\\toanvv\\flinter_exam\\tests\\results\\test_missing_input_file\\missing.csv'
+2026-12-11 08:13:49,950 INFO [MainProcess] Total run time: 0.00s

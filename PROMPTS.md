@@ -202,3 +202,7 @@ Q16: your suggestion
 Q17: your suggestion
 
 Q18: your suggestion
+---
+User
+
+Make the per-line processing even faster. There's no need to cast each line to an object; just split the string and read the fields by index. There's no need to use readline either; split the chunk into lines directly. And for the first line of the first chunk, seek back to earlier offsets to get the complete line.

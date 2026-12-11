@@ -1,11 +1,11 @@
-2026-12-11 07:46:57,703 INFO [MainProcess] Configuration:
-2026-12-11 07:46:57,703 INFO [MainProcess]   input: E:\toanvv\flinter_exam\tests\results\test_fewer_than_ten_campaigns_and_all_null\small.csv
-2026-12-11 07:46:57,703 INFO [MainProcess]   output_dir: E:\toanvv\flinter_exam\tests\results\test_fewer_than_ten_campaigns_and_all_null
-2026-12-11 07:46:57,703 INFO [MainProcess]   workers: 2
-2026-12-11 07:46:57,703 INFO [MainProcess]   chunk_size: 16
-2026-12-11 07:46:57,703 INFO [MainProcess]   log_file: E:\toanvv\flinter_exam\tests\results\test_fewer_than_ten_campaigns_and_all_null\app.log
-2026-12-11 07:46:57,703 INFO [MainProcess]   log_level: INFO
-2026-12-11 07:46:57,705 INFO [MainProcess] Header is valid, 4 chunk(s) to process
-2026-12-11 07:46:57,844 INFO [MainProcess] Rows read: 2, skipped rows: 0, invalid fields set to null: 0, campaigns: 2
-2026-12-11 07:46:57,844 INFO [MainProcess] Results written to E:\toanvv\flinter_exam\tests\results\test_fewer_than_ten_campaigns_and_all_null
-2026-12-11 07:46:57,844 INFO [MainProcess] Total run time: 0.14s
+2026-12-11 08:13:48,989 INFO [MainProcess] Configuration:
+2026-12-11 08:13:48,989 INFO [MainProcess]   input: E:\toanvv\flinter_exam\tests\results\test_fewer_than_ten_campaigns_and_all_null\small.csv
+2026-12-11 08:13:48,989 INFO [MainProcess]   output_dir: E:\toanvv\flinter_exam\tests\results\test_fewer_than_ten_campaigns_and_all_null
+2026-12-11 08:13:48,989 INFO [MainProcess]   workers: 2
+2026-12-11 08:13:48,989 INFO [MainProcess]   chunk_size: 16
+2026-12-11 08:13:48,989 INFO [MainProcess]   log_file: E:\toanvv\flinter_exam\tests\results\test_fewer_than_ten_campaigns_and_all_null\app.log
+2026-12-11 08:13:48,989 INFO [MainProcess]   log_level: INFO
+2026-12-11 08:13:48,990 INFO [MainProcess] Header is valid, 4 chunk(s) to process
+2026-12-11 08:13:49,106 INFO [MainProcess] Rows read: 2, skipped rows: 0, invalid fields set to null: 0, campaigns: 2
+2026-12-11 08:13:49,106 INFO [MainProcess] Results written to E:\toanvv\flinter_exam\tests\results\test_fewer_than_ten_campaigns_and_all_null
+2026-12-11 08:13:49,106 INFO [MainProcess] Total run time: 0.12s

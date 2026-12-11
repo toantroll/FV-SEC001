@@ -5,7 +5,7 @@ A command-line tool that reads a large advertising CSV file, adds up the results
 - `top10_ctr.csv`: the 10 campaigns with the highest CTR (click-through rate)
 - `top10_cpa.csv`: the 10 campaigns with the lowest CPA (cost per acquisition)
 
-The file is read in chunks by several processes, line by line, so it is never loaded into memory in full. Multi-GB files work with a small, fixed amount of memory.
+The file is read in chunks by several processes, 1 MB at a time, so it is never loaded into memory in full. Multi-GB files work with a small, fixed amount of memory.
 
 ## Setup
 
@@ -77,7 +77,7 @@ campaign_id,date,impressions,clicks,spend,conversions
 CMP001,2025-01-01,12000,300,45.50,12
 ```
 - **Header:** the column names must match exactly and appear in this order. Letter case and surrounding spaces are ignored. Any other header stops the program with an error.
-- **Validated fields:** `campaign_id`, `impressions`, `clicks`, `spend` and `conversions`. A negative, non-numeric or non-finite value is set to null (counted as 0), and a warning is logged.
+- **Validated fields:** `campaign_id`, `impressions`, `clicks`, `spend` and `conversions`. A negative, non-numeric or non-finite value is set to null (counted as 0), and a warning is logged. Values Python's `int()` accepts, such as `+3` or `1_000`, are valid.
 - **Skipped rows:** a row with an empty `campaign_id` or the wrong number of columns is skipped and logged.
 - **Duplicate rows:** these are allowed and added up.
 
@@ -93,7 +93,13 @@ CMP003,1000,100,300.00,10,10.00%,30.00
 ## How it works
 1. **Initialize:** parse the CLI options and show the configuration.
 2. **Check the header:** confirm it matches the expected columns, then split the data into byte ranges of `--chunk-size`.
-3. **Process chunks in parallel:** each worker process reads its byte range line by line. A line belongs to the chunk where it starts: the worker skips the partial line at the start of its range and reads past the end to finish its last line, so no line is lost or counted twice. The worker only adds up totals per `campaign_id`.
+3. **Process chunks in parallel:** each worker process reads its byte range in 1 MB blocks and splits each block into lines with one `split(b"\n")` call. A line belongs to the chunk that contains its newline character:
+   - At the start of its range, a worker looks back (4 KB at a time) to the previous newline, so its first line is complete.
+   - It leaves the unfinished line at the end of its range to the next chunk. Only the last chunk processes a final line without a newline.
+
+   This way no line is lost or counted twice, even when a line is longer than a whole chunk.
+   - **Fast path:** each line is split on `,` and its fields are read by index and converted with `int()` / `float()` directly on bytes, with no decoding and no per-row objects. Simple comparisons check the values (`>= 0`, `0 <= spend < inf`). The worker only adds up totals per `campaign_id`.
+   - **Slow path:** a line that fails the fast path (bad value, wrong column count, empty `campaign_id`, blank line) is decoded and validated field by field. Invalid fields are set to null and logged with their byte offset. Clean data never takes this path.
 4. **Merge:** the main process adds each worker's totals into the main map as the worker finishes. Only the main process changes the map, so no lock is needed and there are no race conditions.
 5. **Report:** after all workers finish, calculate CTR and CPA, rank the campaigns, and write the two result files. The total run time is shown at the end.
 
@@ -118,19 +124,20 @@ For the benchmark below, `psutil` was installed in a separate folder to measure 
 
 **Test machine:** Intel Core i5-14400F (16 logical CPUs), 24 GB RAM, Windows 11 Pro, Python 3.13.17.
 
-**Test file:** 1.08 GB (1,081,021,329 bytes), 25,200,000 rows, 10,000 campaigns, CRLF line endings, randomly generated.
+**Test file:** `ad_data.csv`, 1.04 GB (1,043,304,870 bytes), 26,843,544 rows, 50 campaigns, CRLF line endings.
 
 | Workers | Chunk size | Processing time | Peak memory (all processes) | Peak memory per process |
 |---|---|---|---|---|
-| 16 (default) | 100MB | **8.5 s** | **265 MB** | main 28 MB, worker 22 MB |
-| 8 | 100MB | 11.5 s | 200 MB | main 28 MB, worker 22 MB |
-| 4 | 100MB | 15.5 s | 116 MB | main 28 MB, worker 23 MB |
-| 1 | 100MB | 48.6 s | 50 MB | main 29 MB, worker 22 MB |
+| 16 (default) | 100MB | **3.0 s** | **270 MB** | main 19 MB, worker 26 MB |
+| 8 | 100MB | 4.5 s | 221 MB | main 19 MB, worker 26 MB |
+| 4 | 100MB | 6.5 s | 121 MB | main 19 MB, worker 26 MB |
+| 1 | 100MB | 17.5 s | 45 MB | main 19 MB, worker 26 MB |
 
-- **Processing time** is the program's own `Total run time`, measured from start to finish.
+- **Processing time** is the program's own `Total run time`, measured from start to finish (median of 3 runs; 1 run for 1 worker).
 - **Peak memory** is the highest combined resident memory (RSS) of the main process and all its worker processes. `psutil` sampled it every 50 ms.
-- **Memory does not grow with file size.** Each worker uses about 22 MB, whatever the file or chunk size, because it streams lines instead of loading its chunk. Total memory is roughly *main process + workers × ~22 MB*.
-- **Results are the same for every worker count.** All four runs produced identical `top10_ctr.csv` and `top10_cpa.csv` files.
+- **Memory does not grow with file size.** Each worker holds at most one 1 MB block and its lines, about 26 MB in total, whatever the file or chunk size. Total memory is roughly *main process + busy workers × ~26 MB*. With 100 MB chunks a 1 GB file has 10 chunks, so at most 10 workers are busy at once.
+- **Results are the same for every worker count.** All runs produced identical `top10_ctr.csv` and `top10_cpa.csv` files.
+- **Before the fast path** (reading with `readline()`, decoding every line, validating each field in helper functions), the same file took 6.9 s with 16 workers: the per-line work dropped from about 1,540 ns to about 580 ns.
 
 To create a similar test file:
 ```python
